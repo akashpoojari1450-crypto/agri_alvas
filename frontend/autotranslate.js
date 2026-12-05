@@ -4,7 +4,7 @@
    in localStorage here). Hand-written strings in i18n.js always win. Proper nouns are left alone by the prompt. */
 const AUTO = { cache: {}, queue: new Set(), busy: false, inflight: false };
 const AUTO_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'OPTION', 'CODE', 'INPUT']);
-const autoLang = () => (S.cfg && S.cfg.ai_mode === 'claude' && S.token && S.lang !== 'en' ? S.lang : null);
+const autoLang = () => (S.token && S.lang && S.lang !== 'en' ? S.lang : null);
 function autoCache(lang) {
   if (!AUTO.cache[lang]) { try { AUTO.cache[lang] = JSON.parse(localStorage.getItem('ac_auto_' + lang) || '{}'); } catch (_) { AUTO.cache[lang] = {}; } }
   return AUTO.cache[lang];

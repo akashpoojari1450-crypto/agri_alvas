@@ -584,8 +584,8 @@ def chat(user, message, lang, history, db, ctx=None):
 
 # --------------------------------------------------------------------------- UI translation
 def translate_strings(lang, strings, db):
-    """Translate UI strings with Gemini or Claude (cached in SQLite). Returns {} if no API key."""
-    if (not config.GEMINI_API_KEY and not config.ANTHROPIC_API_KEY) or lang == "en":
+    """Translate UI strings with Gemini, Claude, or free GTX fallback (cached in SQLite)."""
+    if not lang or lang == "en":
         return {}
     out, missing = {}, {}
     for k, v in list(strings.items())[:80]:
@@ -642,6 +642,33 @@ Input JSON:
                     if k in missing and isinstance(v, str):
                         out[k] = v
                         db.execute("INSERT OR REPLACE INTO translations_cache(lang,key,text) VALUES(?,?,?)", (lang, k, v))
+                db.commit()
+                return out
             except Exception:
                 pass
+        # Free fallback (no API key required) using Google Translate GTX endpoint + SQLite cache
+        try:
+            import urllib.request
+            import urllib.parse
+            from concurrent.futures import ThreadPoolExecutor
+
+            def _gtx(item):
+                k, v = item
+                url = (
+                    "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en"
+                    f"&tl={urllib.parse.quote(lang)}&dt=t&q={urllib.parse.quote(v)}"
+                )
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=4) as resp:
+                    arr = json.loads(resp.read().decode("utf-8"))
+                tr = "".join(seg[0] for seg in (arr[0] or []) if seg and seg[0])
+                return k, (tr or v)
+
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                for k, tr in ex.map(_gtx, list(missing.items())[:40]):
+                    out[k] = tr
+                    db.execute("INSERT OR REPLACE INTO translations_cache(lang,key,text) VALUES(?,?,?)", (lang, k, tr))
+            db.commit()
+        except Exception:
+            pass
     return out

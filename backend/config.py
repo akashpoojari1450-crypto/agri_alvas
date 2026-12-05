@@ -30,6 +30,11 @@ SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "twilio")         # "twilio" | "fa
 TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")  # ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TWILIO_AUTH_TOKEN  = os.environ.get("TWILIO_AUTH_TOKEN", "")   # from Twilio Console → Account Info
 TWILIO_FROM        = os.environ.get("TWILIO_FROM", "")         # +1XXXXXXXXXX or Messaging Service SID
+SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "587") or 587)
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASS = os.environ.get("SMTP_PASS", "")
+SMTP_FROM = os.environ.get("SMTP_FROM", "")
 AUTO_VERIFY_BUYERS = os.environ.get("AUTO_VERIFY_BUYERS", "1") == "1"
 PAYMENT_SANDBOX_SECRET = os.environ.get("PAYMENT_SANDBOX_SECRET", "sandbox-secret-change-me")
 

@@ -453,15 +453,48 @@ def send_sms_otp(phone: str, otp: str) -> None:
     app.logger.info("OTP SMS dispatched to %s via %s", phone, config.SMS_PROVIDER)
 
 
+def _send_email_async(to_email: str, subject: str, body_text: str) -> None:
+    """Send marketplace/bidding email notifications in a background thread (no-op if SMTP not configured)."""
+    if not to_email or not config.SMTP_USER or not config.SMTP_PASS:
+        return
+    import smtplib
+    import threading
+    from email.message import EmailMessage
+
+    def _worker():
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = subject
+            msg["From"] = config.SMTP_FROM or config.SMTP_USER
+            msg["To"] = to_email
+            msg.set_content(body_text)
+            with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=10) as s:
+                s.starttls()
+                s.login(config.SMTP_USER, config.SMTP_PASS)
+                s.send_message(msg)
+        except Exception as exc:
+            app.logger.warning("Email notification failed for %s: %s", to_email, exc)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 # --- notifications are written inside the DB transaction, published after commit
 def notify(db, uid, kind, message, ref=None):
     db.execute("INSERT INTO notifications(user_id,kind,message,ref) VALUES(?,?,?,?)", (uid, kind, message, ref))
     g.setdefault("pending", []).append(([uid], "notification", {"kind": kind, "message": message, "ref": ref}))
+    if kind in ("bid", "outbid", "sale", "order"):
+        u = row(db, "SELECT name, email FROM users WHERE id=?", (uid,))
+        if u and u.get("email"):
+            subj = f"[AgriConnect AI] {kind.capitalize()} Update"
+            body_txt = f"Hello {u.get('name') or 'User'},\n\n{message}\n\nOpen AgriConnect AI to view details."
+            g.setdefault("pending_emails", []).append((u["email"], subj, body_txt))
 
 
 def flush():
     for targets, ev, data in g.pop("pending", []):
         hub.publish(targets, ev, data)
+    for to_email, subj, body_txt in g.pop("pending_emails", []):
+        _send_email_async(to_email, subj, body_txt)
 
 
 def broadcast(event, data):
@@ -742,9 +775,12 @@ def update_me():
     b, db, u = body(), get_db(), g.user
     crops = ",".join([c for c in (b.get("crops") or u["crops"].split(",")) if isinstance(c, str) and c][:10]) if isinstance(b.get("crops", []), list) else u["crops"]
     lang_ok = {c for c, _, _ in config.LANGUAGES}
+    email = text(b.get("email", u.get("email")), "Email", 120, False)
+    if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise ApiError("Enter a valid email")
     with tx(db):
-        db.execute("UPDATE users SET name=?,district=?,village=?,crops=?,farm_size_acres=?,language=?,org_name=? WHERE id=?",
-                   (text(b.get("name", u["name"]), "Name", 80), text(b.get("district", u["district"]), "District", 60, False),
+        db.execute("UPDATE users SET name=?,email=?,district=?,village=?,crops=?,farm_size_acres=?,language=?,org_name=? WHERE id=?",
+                   (text(b.get("name", u["name"]), "Name", 80), email, text(b.get("district", u["district"]), "District", 60, False),
                     text(b.get("village", u["village"]), "Village", 60, False), crops,
                     num(b.get("farm_size_acres", u["farm_size_acres"]), "Farm size", 0, 10000, False) or 0,
                     b.get("language") if b.get("language") in lang_ok else u["language"],
@@ -2094,7 +2130,7 @@ def soil_telemetry_reading():
     soil_type = text(b.get("soil_type") or "Red sandy loam", "soil_type", 50, False) or "Red sandy loam"
 
     import random
-    calibration_samples = [5.4, 5.9, 6.3, 6.7, 7.1]
+    calibration_samples = [7.0, 7.1, 7.2, 7.3]
     raw_ph = b.get("ph")
     ph = num(raw_ph, "ph", 0, 14) if raw_ph not in (None, "") else random.choice(calibration_samples)
 
@@ -3285,6 +3321,34 @@ def _resolve_device_owner(db, b: dict) -> int:
     if not dev:
         raise ApiError("Unknown device key", 401)
     return dev["user_id"]
+
+
+_BOT_PATHS = {"soil": "/soil", "environment": "/environment", "info": "/info", "gas": "/gas"}
+_BOT_ADDR = re.compile(r"^(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.0\.0\.1)(?::\d{1,5})?$")
+
+
+@app.get("/api/bot/read")
+@auth("farmer", "admin")
+def bot_read():
+    """Proxy local Wi-Fi ESP32 HTTP endpoints (/soil, /environment, /info, /gas) for Robot Control tab."""
+    import urllib.request
+    addr = (request.args.get("ip") or "").strip()
+    path = _BOT_PATHS.get(request.args.get("path", ""))
+    if not path or not _BOT_ADDR.match(addr) or any(int(o) > 255 for o in addr.split(":")[0].split(".")):
+        raise ApiError("Bad bot address or path", 400)
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://{addr}{path}", timeout=2.5) as resp:
+            status = resp.status
+            raw = resp.read().decode("utf-8", errors="replace")
+    except Exception:
+        raise ApiError("This server cannot reach the bot. It must be on the same Wi-Fi as the bot.", 502)
+    if status != 200:
+        raise ApiError("Bot answered " + str(status), 404 if status == 404 else 502)
+    try:
+        return jsonify(json.loads(raw))
+    except Exception:
+        raise ApiError("Bot sent something that is not JSON", 502)
 
 
 @app.get("/api/bot/status")

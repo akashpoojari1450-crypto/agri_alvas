@@ -9,7 +9,7 @@
 */
 
 S.adv = S.adv || {
-  ph: 6.4,
+  ph: 7.1,
   crop: 'Rice',
   soilType: 'Red sandy loam',
   readingSource: 'demo',
@@ -158,47 +158,14 @@ function updateHeaderLocationUI() {
 function openLocationModal() {
   const l = S.loc || {};
   modal(`
-    <div style="padding:.5rem 0">
-      <div class="row between" style="align-items:center;margin-bottom:1rem">
-        <h3 style="margin:0">📍 Live Location Settings</h3>
-        <span class="pill ${l.isDemo ? 'amber' : l.status === 'live' ? 'ok' : 'gray'}">
-          ${l.isDemo ? '⚠️ Demo Location' : l.status === 'live' ? '🟢 Live GPS Active' : '⚪ Manual / Unset'}
-        </span>
-      </div>
-
-      <div class="card" style="background:#f8fafc;border-radius:12px;margin-bottom:1rem;padding:1rem">
-        <div style="font-weight:700;font-size:1.05rem;color:#0f172a">
-          ${esc(l.city || l.district || 'Location not detected')}, ${esc(l.state || 'Karnataka')}
-        </div>
-        <div class="small muted" style="margin:.3rem 0">
-          Latitude: <b>${l.lat ? l.lat.toFixed(5) : '—'}° N</b> · Longitude: <b>${l.lng ? l.lng.toFixed(5) : '—'}° E</b>
-          ${l.accuracy ? ` · Accuracy: ±${Math.round(l.accuracy)}m` : ''}
-        </div>
-        ${l.isDemo ? '<div class="banner info small" style="margin-top:.5rem"><b>Primary Ag-Zone:</b> Coordinates set to Moodbidri, Dakshina Kannada agricultural cluster.</div>' : ''}
+    <div style="padding:.5rem 0"> <div class="row between" style="align-items:center;margin-bottom:1rem"> <h3 style="margin:0"> Live Location Settings</h3> <span class="pill ${l.isDemo ? 'amber' : l.status === 'live' ? 'ok' : 'gray'}"> ${l.isDemo ? ' Demo Location' : l.status === 'live' ? ' Live GPS Active' : ' Manual / Unset'}
+        </span> </div> <div class="card" style="background:#f8fafc;border-radius:12px;margin-bottom:1rem;padding:1rem"> <div style="font-weight:700;font-size:1.05rem;color:#0f172a"> ${esc(l.city || l.district || 'Location not detected')}, ${esc(l.state || 'Karnataka')}
+        </div> <div class="small muted" style="margin:.3rem 0"> Latitude: <b>${l.lat ? l.lat.toFixed(5) : '—'}° N</b> · Longitude: <b>${l.lng ? l.lng.toFixed(5) : '—'}° E</b> ${l.accuracy ? ` · Accuracy: ±${Math.round(l.accuracy)}m` : ''}
+        </div> ${l.isDemo ? '<div class="banner info small" style="margin-top:.5rem"><b>Primary Ag-Zone:</b> Coordinates set to Moodbidri, Dakshina Kannada agricultural cluster.</div>' : ''}
         ${l.status === 'denied' ? '<div class="banner warn small" style="margin-top:.5rem">Browser location permission is blocked. Enable it in your browser address bar or use manual selection.</div>' : ''}
-      </div>
-
-      <div class="row" style="gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem">
-        <button class="btn primary" data-act="loc-detect-live" style="flex:1">
-          🎯 Detect My Location (GPS)
-        </button>
-        <button class="btn" data-act="loc-use-shivamogga-demo" style="flex:1;background:#fef3c7;border:1px solid #fde047;color:#92400e;font-weight:700">
-          🧪 Use Moodbidri Demo
-        </button>
-      </div>
-
-      <details style="margin-top:.8rem">
-        <summary class="small" style="font-weight:600;cursor:pointer">Or Select Karnataka District Manually</summary>
-        <form data-submit="loc-manual-district" style="margin-top:.6rem">
-          <div class="field">
-            <label>Select District</label>
-            <select name="district">${districtOpts(l.district || 'Dakshina Kannada')}</select>
-          </div>
-          <button class="btn sm" style="width:100%">Save District</button>
-        </form>
-      </details>
-    </div>
-  `);
+      </div> <div class="row" style="gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem"> <button class="btn primary" data-act="loc-detect-live" style="flex:1"> Detect My Location (GPS)
+        </button> <button class="btn" data-act="loc-use-shivamogga-demo" style="flex:1;background:#fef3c7;border:1px solid #fde047;color:#92400e;font-weight:700"> Use Moodbidri Demo
+        </button> </div> <details style="margin-top:.8rem"> <summary class="small" style="font-weight:600;cursor:pointer">Or Select Karnataka District Manually</summary> <form data-submit="loc-manual-district" style="margin-top:.6rem"> <div class="field"> <label>Select District</label> <select name="district">${districtOpts(l.district || 'Dakshina Kannada')}</select> </div> <button class="btn sm" style="width:100%">Save District</button> </form> </details> </div> `);
 }
 
 ACT['open-loc-modal'] = () => openLocationModal();
@@ -295,7 +262,7 @@ V.advisor = async () => {
   S.adv = S.adv || {};
   const currentCrop = S.adv.crop || (S.user && S.user.crops ? S.user.crops.split(',')[0].trim() : '') || 'Rice';
   const currentSoil = S.adv.soilType || 'Red sandy loam';
-  const currentPh = S.adv.ph != null ? S.adv.ph : 6.4;
+  const currentPh = S.adv.ph != null ? S.adv.ph : 7.1;
 
   try {
     const [readingsData, analysisData, shopsData, productsData] = await Promise.all([
@@ -343,366 +310,73 @@ function renderSoilAdvisorPage(readingsData, analysis, shopsData, productsData) 
   const histPoints = history.filter((h) => h.ph != null).map((h, i) => ({ x: i, y: Number(h.ph) }));
 
   $('#main').innerHTML = `
-    <!-- Top Header -->
-    <div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
-      <div>
-        <h2 style="margin:0 0 .3rem">🧪 Smart Soil Health Analysis</h2>
-        <div class="muted small">Real-time pH sensor telemetry, AI soil diagnostics, custom fertilizer recommendations &amp; local input store locator.</div>
-      </div>
-      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-        <button class="btn sm ghost" data-act="open-loc-modal" style="font-weight:600">
-          📍 ${S.loc && S.loc.isDemo ? '<span class="tag ok" style="background:#dcfce7;color:#166534;font-size:.7rem;padding:1px 6px">AG-ZONE</span> ' : ''}${esc((S.loc && S.loc.city) || (S.loc && S.loc.district) || 'Moodbidri')} (Change)
-        </button>
-        <button class="btn primary sm" data-act="trigger-sensor-reading">
-          🧪 Simulate Demo Reading
-        </button>
-      </div>
-    </div>
-
-    <!-- Live Location Bar -->
-    <div class="card" style="background:#f8fafc;border-left:4px solid ${S.loc && S.loc.isDemo ? '#f59e0b' : '#16a34a'};padding:.85rem 1.1rem;margin-bottom:1.3rem;border-radius:12px">
-      <div class="row between" style="align-items:center;flex-wrap:wrap;gap:.6rem">
-        <div>
-          <span style="font-weight:700;color:#0f172a">
-            ${S.loc && S.loc.isDemo ? '📍 Primary Ag-Zone Telemetry' : '📍 Detected Live Location'}:
-          </span>
-          <span style="color:#334155;margin-left:.3rem">
-            <b>${esc((S.loc && S.loc.city) || 'Moodbidri')}, ${esc((S.loc && S.loc.district) || 'Dakshina Kannada')}, ${esc((S.loc && S.loc.state) || 'Karnataka')}</b>
-            <span class="muted small">(${S.loc && S.loc.lat ? S.loc.lat.toFixed(4) : '13.0241'}° N, ${S.loc && S.loc.lng ? S.loc.lng.toFixed(4) : '74.9670'}° E)</span>
-          </span>
-        </div>
-        <div style="display:flex;gap:.4rem">
-          <button class="btn sm" data-act="loc-detect-live" style="background:#fff;border:1px solid #cbd5e1;font-weight:600">
-            🎯 Retest GPS
-          </button>
-          <a href="https://www.google.com/maps/search/agricultural+stores/@${S.loc ? S.loc.lat : 13.024078},${S.loc ? S.loc.lng : 74.966998},13z" target="_blank" rel="noopener noreferrer" class="btn sm" style="text-decoration:none">
-            🗺️ Google Maps
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Crop & Soil Type Selection Controls -->
-    <div class="card" style="margin-bottom:1.4rem;border-radius:16px;padding:1.2rem;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,0.03)">
-      <div class="grid g2" style="gap:1.2rem">
-        <div>
-          <label style="font-weight:700;font-size:.9rem;color:#0f172a">🌾 Select Target Crop</label>
-          <select id="advCropSelect" style="width:100%;margin-top:.35rem;padding:.65rem;border-radius:10px;border:1px solid #cbd5e1;font-weight:600">
-            ${supportedCrops.map((c) => `<option value="${c}" ${c === analysis.crop ? 'selected' : ''}>${CROP_ICON[c] || '🌱'} ${cropName(c)}</option>`).join('')}
-          </select>
-          <div class="small muted" style="margin-top:.25rem">Optimal pH for ${esc(analysis.crop)}: <b>${optLo} – ${optHi}</b></div>
-        </div>
-
-        <div>
-          <label style="font-weight:700;font-size:.9rem;color:#0f172a">🌍 Select Soil Type</label>
-          <select id="advSoilSelect" style="width:100%;margin-top:.35rem;padding:.65rem;border-radius:10px;border:1px solid #cbd5e1;font-weight:600">
-            ${soilTypes.map((st) => `<option value="${st}" ${st === analysis.soil_type ? 'selected' : ''}>${st}</option>`).join('')}
-          </select>
-          <div class="small muted" style="margin-top:.25rem">${esc(analysis.soil_type_info.name)}</div>
-        </div>
-      </div>
-
-      <!-- Quick Simulated Readings Bar -->
-      <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid #f1f5f9" class="row between">
-        <div class="small muted" style="font-weight:600">Probe Calibration Presets:</div>
-        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-          ${[
+    <!-- Top Header --> <div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem"> <div> <h2 style="margin:0 0 .3rem"> Smart Soil Health Analysis</h2> <div class="muted small">Real-time pH sensor telemetry, AI soil diagnostics, custom fertilizer recommendations &amp; local input store locator.</div> </div> <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"> <button class="btn sm ghost" data-act="open-loc-modal" style="font-weight:600"> ${S.loc && S.loc.isDemo ? '<span class="tag ok" style="background:#dcfce7;color:#166534;font-size:.7rem;padding:1px 6px">AG-ZONE</span> ' : ''}${esc((S.loc && S.loc.city) || (S.loc && S.loc.district) || 'Moodbidri')} (Change)
+        </button> <button class="btn primary sm" data-act="trigger-sensor-reading"> Simulate Demo Reading
+        </button> </div> </div> <!-- Live Location Bar --> <div class="card" style="background:#f8fafc;border-left:4px solid ${S.loc && S.loc.isDemo ? '#f59e0b' : '#16a34a'};padding:.85rem 1.1rem;margin-bottom:1.3rem;border-radius:12px"> <div class="row between" style="align-items:center;flex-wrap:wrap;gap:.6rem"> <div> <span style="font-weight:700;color:#0f172a"> ${S.loc && S.loc.isDemo ? ' Primary Ag-Zone Telemetry' : ' Detected Live Location'}:
+          </span> <span style="color:#334155;margin-left:.3rem"> <b>${esc((S.loc && S.loc.city) || 'Moodbidri')}, ${esc((S.loc && S.loc.district) || 'Dakshina Kannada')}, ${esc((S.loc && S.loc.state) || 'Karnataka')}</b> <span class="muted small">(${S.loc && S.loc.lat ? S.loc.lat.toFixed(4) : '13.0241'}° N, ${S.loc && S.loc.lng ? S.loc.lng.toFixed(4) : '74.9670'}° E)</span> </span> </div> <div style="display:flex;gap:.4rem"> <button class="btn sm" data-act="loc-detect-live" style="background:#fff;border:1px solid #cbd5e1;font-weight:600"> Retest GPS
+          </button> <a href="https://www.google.com/maps/search/agricultural+stores/@${S.loc ? S.loc.lat : 13.024078},${S.loc ? S.loc.lng : 74.966998},13z" target="_blank" rel="noopener noreferrer" class="btn sm" style="text-decoration:none"> Google Maps
+          </a> </div> </div> </div> <!-- Crop & Soil Type Selection Controls --> <div class="card" style="margin-bottom:1.4rem;border-radius:16px;padding:1.2rem;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,0.03)"> <div class="grid g2" style="gap:1.2rem"> <div> <label style="font-weight:700;font-size:.9rem;color:#0f172a"> Select Target Crop</label> <select id="advCropSelect" style="width:100%;margin-top:.35rem;padding:.65rem;border-radius:10px;border:1px solid #cbd5e1;font-weight:600"> ${supportedCrops.map((c) => `<option value="${c}" ${c === analysis.crop ? 'selected' : ''}>${CROP_ICON[c] || ''} ${cropName(c)}</option>`).join('')}
+          </select> <div class="small muted" style="margin-top:.25rem">Optimal pH for ${esc(analysis.crop)}: <b>${optLo} – ${optHi}</b></div> </div> <div> <label style="font-weight:700;font-size:.9rem;color:#0f172a">🌍 Select Soil Type</label> <select id="advSoilSelect" style="width:100%;margin-top:.35rem;padding:.65rem;border-radius:10px;border:1px solid #cbd5e1;font-weight:600"> ${soilTypes.map((st) => `<option value="${st}" ${st === analysis.soil_type ? 'selected' : ''}>${st}</option>`).join('')}
+          </select> <div class="small muted" style="margin-top:.25rem">${esc(analysis.soil_type_info.name)}</div> </div> </div> <!-- Quick Simulated Readings Bar --> <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid #f1f5f9" class="row between"> <div class="small muted" style="font-weight:600">Probe Calibration Presets:</div> <div style="display:flex;gap:.4rem;flex-wrap:wrap"> ${[
             { p: 5.2, l: '5.2 (Acidic)' },
             { p: 5.8, l: '5.8 (Mod. Acidic)' },
             { p: 6.3, l: '6.3 (Optimal)' },
             { p: 6.8, l: '6.8 (Neutral)' },
             { p: 7.2, l: '7.2 (Alkaline)' }
           ].map((sp) => `
-            <button class="btn sm ghost" data-act="set-sample-ph" data-v="${sp.p}" style="font-size:.78rem;padding:3px 10px;border-radius:14px;border:1px solid #e2e8f0">
-              ${sp.l}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Soil pH Telemetry Display & Visual 0-14 pH Scale -->
-    <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;box-shadow:0 6px 20px rgba(0,0,0,0.04)">
-      <div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:.8rem;margin-bottom:.8rem">
-        <div>
-          <div style="display:flex;align-items:center;gap:.6rem">
-            <span style="font-size:2.8rem;font-weight:800;color:${phColor(currentPh)}">
-              pH ${currentPh.toFixed(1)}
-            </span>
-            <div>
-              <span class="pill" style="font-size:.85rem;font-weight:800;background:${phColor(currentPh)}18;color:${phColor(currentPh)};border:1px solid ${phColor(currentPh)}40">
-                ● ${esc(analysis.status_label)}
-              </span>
-              <div class="small muted" style="margin-top:.2rem">
-                ${isHardware ? '📡 REAL SENSOR DATA' : latest ? '🧪 DEMO DATA (Simulated)' : '⚪ No hardware reading yet'}
+            <button class="btn sm ghost" data-act="set-sample-ph" data-v="${sp.p}" style="font-size:.78rem;padding:3px 10px;border-radius:14px;border:1px solid #e2e8f0"> ${sp.l}
+            </button> `).join('')}
+        </div> </div> </div> <!-- Main Soil pH Telemetry Display & Visual 0-14 pH Scale --> <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;box-shadow:0 6px 20px rgba(0,0,0,0.04)"> <div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:.8rem;margin-bottom:.8rem"> <div> <div style="display:flex;align-items:center;gap:.6rem"> <span style="font-size:2.8rem;font-weight:800;color:${phColor(currentPh)}"> pH ${currentPh.toFixed(1)}
+            </span> <div> <span class="pill" style="font-size:.85rem;font-weight:800;background:${phColor(currentPh)}18;color:${phColor(currentPh)};border:1px solid ${phColor(currentPh)}40"> ● ${esc(analysis.status_label)}
+              </span> <div class="small muted" style="margin-top:.2rem"> ${isHardware ? ' REAL SENSOR DATA' : latest ? ' DEMO DATA (Simulated)' : ' No hardware reading yet'}
                 · ${latest ? when(latest.created_at) : 'Default reference pH'}
-              </div>
-            </div>
-          </div>
-        </div>
+              </div> </div> </div> </div> <div style="text-align:right"> <div style="font-size:1.3rem;font-weight:800;color:#16a34a"> ${analysis.fit_percentage}% Crop Fit
+          </div> <div class="small muted"> ${analysis.fit_percentage >= 80 ? '✓ Excellent condition for ' + esc(analysis.crop) : ' Soil amendment recommended'}
+          </div> </div> </div> <!-- VISUAL 0-14 pH SCALE BAR --> <div style="margin:1.4rem 0 1rem"> <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;color:#64748b;margin-bottom:.4rem;text-transform:uppercase"> <span>0 (Strongly Acidic)</span> <span>4</span> <span>6 (Slightly Acidic)</span> <span>7 (Neutral)</span> <span>8 (Slightly Alkaline)</span> <span>10</span> <span>14 (Strongly Alkaline)</span> </div> <!-- Scale Gradient Container --> <div style="position:relative;height:24px;border-radius:12px;background:linear-gradient(90deg, #ef4444 0%, #f97316 25%, #eab308 40%, #22c55e 50%, #06b6d4 65%, #3b82f6 80%, #8b5cf6 100%);box-shadow:inset 0 2px 4px rgba(0,0,0,0.15)"> <!-- Target Crop Optimal Range Bracket --> <div style="position:absolute;top:0;bottom:0;left:${optLeftPct}%;width:${optWidthPct}%;background:rgba(255,255,255,0.35);border:2px dashed #0f172a;border-radius:4px" title="Optimal Range for ${esc(analysis.crop)} (${optLo}-${optHi})"></div> <!-- Pointer Needle --> <div style="position:absolute;top:-8px;left:${needlePct}%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:2"> <div style="background:#0f172a;color:#fff;font-size:.72rem;font-weight:800;padding:2px 6px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap"> ${currentPh.toFixed(1)}
+            </div> <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #0f172a"></div> </div> </div> <div style="display:flex;justify-content:space-between;margin-top:.4rem;font-size:.75rem;color:#475569"> <span style="color:#dc2626">Acidic: pH &lt; 6.0</span> <span style="color:#16a34a;font-weight:700">Optimal Range: ${optLo} – ${optHi} (Highlighted)</span> <span style="color:#7c3aed">Alkaline: pH &gt; 7.5</span> </div> </div> <!-- Multi-Sensor Telemetry (Strictly Real vs Demo Mode) --> ${typeof renderSensorCards === 'function' ? renderSensorCards(readingsData) : ''}
 
-        <div style="text-align:right">
-          <div style="font-size:1.3rem;font-weight:800;color:#16a34a">
-            ${analysis.fit_percentage}% Crop Fit
-          </div>
-          <div class="small muted">
-            ${analysis.fit_percentage >= 80 ? '✓ Excellent condition for ' + esc(analysis.crop) : '⚠️ Soil amendment recommended'}
-          </div>
-        </div>
-      </div>
+      <!-- Crop Growth Condition Photo (Farmer-uploaded) --> <div class="card flat" style="border-radius:14px;background:#f8fafc;padding:1rem;margin:1rem 0;border:1px solid #e2e8f0"> <div class="row between" style="align-items:center;margin-bottom:.6rem;flex-wrap:wrap;gap:.5rem"> <div style="font-weight:700;font-size:1rem;color:#0f172a;display:flex;align-items:center;gap:.5rem"> <span> Crop Growth Condition Photo</span> <span class="pill sm gray" style="font-size:.7rem">Farmer-uploaded</span> </div> <label class="btn sm primary" style="cursor:pointer;margin:0"> Snap / Upload Field Photo
+            <input type="file" id="cropProofInput" accept="image/jpeg,image/png,image/webp" style="display:none"> </label> </div> <div class="row" style="gap:1rem;align-items:center;flex-wrap:wrap"> ${latest && latest.crop_proof_image ? `
+            <img src="${esc(latest.crop_proof_image)}" alt="Crop Growth Photo" style="height:110px;width:150px;border-radius:10px;object-fit:cover;border:2px solid #cbd5e1;box-shadow:0 4px 10px rgba(0,0,0,0.06)"> ` : `
+            <div style="width:130px;height:95px;border-radius:10px;border:2px dashed #cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;font-size:.78rem;text-align:center;padding:.4rem;background:#fff"> <span style="font-size:1.4rem"></span> <span>No crop photo yet</span> </div> `}
+          <div style="flex:1"> <div class="small" style="color:#334155;line-height:1.45"> Upload a photograph of your field or harvested batch to attach it to your selected crop listing for buyer inspection (to manage multi-stage photos for a listing, use the Farmer Dashboard).
+            </div> </div> </div> </div> <!-- Soil Health Interpretation --> <div style="background:#f8fafc;border-radius:12px;padding:1rem;margin-top:1rem;border:1px solid #e2e8f0"> <div style="font-weight:700;color:#0f172a;font-size:.9rem;margin-bottom:.3rem"> Soil Health Diagnostic Interpretation:
+        </div> <p style="margin:0;font-size:.88rem;color:#334155;line-height:1.45"> ${esc(analysis.interpretation)}
+        </p> </div> <!-- Historical pH Trend Chart --> ${history.length > 2 ? `
+        <div style="margin-top:1.3rem;padding-top:1.1rem;border-top:1px solid #f1f5f9"> <div class="row between" style="margin-bottom:.6rem"> <span style="font-weight:700;font-size:.85rem;color:#475569"> Previous pH Sensor Readings History</span> <span class="small muted">${history.length} logged measurements</span> </div> ${lineChart([{ color: '#16a34a', points: histPoints }], { h: 140, label: 'pH Trend' })}
+        </div> ` : ''}
+    </div> <!-- Smart Fertilizer & Soil Treatment Recommendations --> <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;background:#fff"> <div class="row between" style="align-items:center;margin-bottom:1rem"> <h3 style="margin:0;font-size:1.2rem;color:#0f172a"> Smart Fertilizer &amp; Soil Amendment Plan</h3> <span class="pill" style="background:#f1f5f9;color:#334155;font-weight:700">Target: ${esc(analysis.crop)}</span> </div> <!-- Agronomic Soil Management Practices --> <div style="margin-bottom:1.2rem"> <h4 style="margin:0 0 .5rem;font-size:.95rem;color:#1e293b">1. Recommended Soil Management Practices</h4> <div style="display:flex;flex-direction:column;gap:.4rem"> ${analysis.management_practices.map((p) => `
+            <div style="display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:#334155;background:#f8fafc;padding:.65rem .85rem;border-radius:8px"> <span style="color:#16a34a;font-weight:800">✓</span> <div>${esc(p)}</div> </div> `).join('')}
+        </div> </div> <!-- Recommended Amendments (When appropriate) --> ${analysis.recommended_amendments.length ? `
+        <div style="margin-bottom:1.2rem"> <h4 style="margin:0 0 .5rem;font-size:.95rem;color:#1e293b">2. Soil Amendments to Correct pH</h4> <div class="grid g2" style="gap:.8rem"> ${analysis.recommended_amendments.map((a) => `
+              <div class="card flat" style="margin:0;padding:.85rem;background:#fff;border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:10px"> <div style="font-weight:700;color:#0f172a;font-size:.95rem">${esc(a.name)}</div> <div class="small" style="color:#475569;margin:.25rem 0">${esc(a.purpose)}</div> <div class="small muted"> <b>Why:</b> ${esc(a.why)}</div> </div> `).join('')}
+          </div> </div> ` : ''}
 
-      <!-- VISUAL 0-14 pH SCALE BAR -->
-      <div style="margin:1.4rem 0 1rem">
-        <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;color:#64748b;margin-bottom:.4rem;text-transform:uppercase">
-          <span>0 (Strongly Acidic)</span>
-          <span>4</span>
-          <span>6 (Slightly Acidic)</span>
-          <span>7 (Neutral)</span>
-          <span>8 (Slightly Alkaline)</span>
-          <span>10</span>
-          <span>14 (Strongly Alkaline)</span>
-        </div>
-
-        <!-- Scale Gradient Container -->
-        <div style="position:relative;height:24px;border-radius:12px;background:linear-gradient(90deg, #ef4444 0%, #f97316 25%, #eab308 40%, #22c55e 50%, #06b6d4 65%, #3b82f6 80%, #8b5cf6 100%);box-shadow:inset 0 2px 4px rgba(0,0,0,0.15)">
-          <!-- Target Crop Optimal Range Bracket -->
-          <div style="position:absolute;top:0;bottom:0;left:${optLeftPct}%;width:${optWidthPct}%;background:rgba(255,255,255,0.35);border:2px dashed #0f172a;border-radius:4px" title="Optimal Range for ${esc(analysis.crop)} (${optLo}-${optHi})"></div>
-
-          <!-- Pointer Needle -->
-          <div style="position:absolute;top:-8px;left:${needlePct}%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:2">
-            <div style="background:#0f172a;color:#fff;font-size:.72rem;font-weight:800;padding:2px 6px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap">
-              ${currentPh.toFixed(1)}
-            </div>
-            <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #0f172a"></div>
-          </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;margin-top:.4rem;font-size:.75rem;color:#475569">
-          <span style="color:#dc2626">Acidic: pH &lt; 6.0</span>
-          <span style="color:#16a34a;font-weight:700">Optimal Range: ${optLo} – ${optHi} (Highlighted)</span>
-          <span style="color:#7c3aed">Alkaline: pH &gt; 7.5</span>
-        </div>
-      </div>
-
-      <!-- Multi-Sensor Telemetry (Strictly Real vs Demo Mode) -->
-      ${typeof renderSensorCards === 'function' ? renderSensorCards(readingsData) : ''}
-
-      <!-- Crop Growth Condition Photo (Farmer-uploaded) -->
-      <div class="card flat" style="border-radius:14px;background:#f8fafc;padding:1rem;margin:1rem 0;border:1px solid #e2e8f0">
-        <div class="row between" style="align-items:center;margin-bottom:.6rem;flex-wrap:wrap;gap:.5rem">
-          <div style="font-weight:700;font-size:1rem;color:#0f172a;display:flex;align-items:center;gap:.5rem">
-            <span>📸 Crop Growth Condition Photo</span>
-            <span class="pill sm gray" style="font-size:.7rem">Farmer-uploaded</span>
-          </div>
-          <label class="btn sm primary" style="cursor:pointer;margin:0">
-            📷 Snap / Upload Field Photo
-            <input type="file" id="cropProofInput" accept="image/jpeg,image/png,image/webp" style="display:none">
-          </label>
-        </div>
-        <div class="row" style="gap:1rem;align-items:center;flex-wrap:wrap">
-          ${latest && latest.crop_proof_image ? `
-            <img src="${esc(latest.crop_proof_image)}" alt="Crop Growth Photo" style="height:110px;width:150px;border-radius:10px;object-fit:cover;border:2px solid #cbd5e1;box-shadow:0 4px 10px rgba(0,0,0,0.06)">
-          ` : `
-            <div style="width:130px;height:95px;border-radius:10px;border:2px dashed #cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;font-size:.78rem;text-align:center;padding:.4rem;background:#fff">
-              <span style="font-size:1.4rem">🌾</span>
-              <span>No crop photo yet</span>
-            </div>
-          `}
-          <div style="flex:1">
-            <div class="small" style="color:#334155;line-height:1.45">
-              Upload a photograph of your field or harvested batch to attach it to your selected crop listing for buyer inspection (to manage multi-stage photos for a listing, use the Farmer Dashboard).
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Soil Health Interpretation -->
-      <div style="background:#f8fafc;border-radius:12px;padding:1rem;margin-top:1rem;border:1px solid #e2e8f0">
-        <div style="font-weight:700;color:#0f172a;font-size:.9rem;margin-bottom:.3rem">
-          🩺 Soil Health Diagnostic Interpretation:
-        </div>
-        <p style="margin:0;font-size:.88rem;color:#334155;line-height:1.45">
-          ${esc(analysis.interpretation)}
-        </p>
-      </div>
-
-      <!-- Historical pH Trend Chart -->
-      ${history.length > 2 ? `
-        <div style="margin-top:1.3rem;padding-top:1.1rem;border-top:1px solid #f1f5f9">
-          <div class="row between" style="margin-bottom:.6rem">
-            <span style="font-weight:700;font-size:.85rem;color:#475569">📈 Previous pH Sensor Readings History</span>
-            <span class="small muted">${history.length} logged measurements</span>
-          </div>
-          ${lineChart([{ color: '#16a34a', points: histPoints }], { h: 140, label: 'pH Trend' })}
-        </div>
-      ` : ''}
-    </div>
-
-    <!-- Smart Fertilizer & Soil Treatment Recommendations -->
-    <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;background:#fff">
-      <div class="row between" style="align-items:center;margin-bottom:1rem">
-        <h3 style="margin:0;font-size:1.2rem;color:#0f172a">🌿 Smart Fertilizer &amp; Soil Amendment Plan</h3>
-        <span class="pill" style="background:#f1f5f9;color:#334155;font-weight:700">Target: ${esc(analysis.crop)}</span>
-      </div>
-
-      <!-- Agronomic Soil Management Practices -->
-      <div style="margin-bottom:1.2rem">
-        <h4 style="margin:0 0 .5rem;font-size:.95rem;color:#1e293b">1. Recommended Soil Management Practices</h4>
-        <div style="display:flex;flex-direction:column;gap:.4rem">
-          ${analysis.management_practices.map((p) => `
-            <div style="display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;color:#334155;background:#f8fafc;padding:.65rem .85rem;border-radius:8px">
-              <span style="color:#16a34a;font-weight:800">✓</span>
-              <div>${esc(p)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- Recommended Amendments (When appropriate) -->
-      ${analysis.recommended_amendments.length ? `
-        <div style="margin-bottom:1.2rem">
-          <h4 style="margin:0 0 .5rem;font-size:.95rem;color:#1e293b">2. Soil Amendments to Correct pH</h4>
-          <div class="grid g2" style="gap:.8rem">
-            ${analysis.recommended_amendments.map((a) => `
-              <div class="card flat" style="margin:0;padding:.85rem;background:#fff;border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:10px">
-                <div style="font-weight:700;color:#0f172a;font-size:.95rem">${esc(a.name)}</div>
-                <div class="small" style="color:#475569;margin:.25rem 0">${esc(a.purpose)}</div>
-                <div class="small muted">💡 <b>Why:</b> ${esc(a.why)}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      ` : ''}
-
-      <!-- Crop-Specific Fertilizers -->
-      <div style="margin-bottom:1.2rem">
-        <h4 style="margin:0 0 .5rem;font-size:.95rem;color:#1e293b">3. Crop-Specific Fertilizer Schedule</h4>
-        <div class="grid g3" style="gap:.8rem">
-          ${analysis.crop_fertilizers.map((f) => `
-            <div class="card flat" style="margin:0;padding:.85rem;background:#f6fbf8;border:1px solid #d1fae5;border-radius:10px">
-              <div style="font-weight:700;color:#166534;font-size:.92rem">${esc(f.name)}</div>
-              <div class="small" style="color:#0f172a;margin:.2rem 0"><b>Nutrient:</b> ${esc(f.nutrient)}</div>
-              <div class="small muted">${esc(f.role)}</div>
-              <div class="small" style="color:#15803d;margin-top:.3rem;font-weight:600">⏱ ${esc(f.timing || 'Application schedule')}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- Official Laboratory Disclaimer Warning -->
-      <div class="banner warn small" style="margin-top:1rem;border-radius:10px;font-size:.82rem">
-        ${esc(analysis.disclaimer)}
-      </div>
-    </div>
-
-    <!-- Nearby Agricultural Stores -->
-    <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;background:#fff">
-      <div class="row between" style="align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
-        <div>
-          <h3 style="margin:0;font-size:1.2rem;color:#0f172a">🏬 Nearby Agricultural Input &amp; Fertilizer Stores</h3>
-          <div class="small muted">Sorted by distance from your detected location (${esc((S.loc && S.loc.city) || 'Moodbidri')})</div>
-        </div>
-        <a href="${esc(shopsData.google_maps_search_url)}" target="_blank" rel="noopener noreferrer" class="btn primary sm" style="text-decoration:none">
-          🔍 Find Stores on Google Maps ↗
-        </a>
-      </div>
-
-      ${shopsData.stores && shopsData.stores.length ? `
-        <div class="grid g2" style="gap:.9rem">
-          ${shopsData.stores.map((s) => `
-            <div class="card flat" style="margin:0;padding:1rem;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc">
-              <div class="row between" style="align-items:flex-start">
-                <b style="font-size:1rem;color:#0f172a">${esc(s.name)}</b>
-                <span class="pill sm" style="font-size:.75rem">${s.km} km away</span>
-              </div>
-              <div class="small muted" style="margin:.3rem 0">
-                📍 Nearby ${esc(shopsData.place || 'Moodbidri')} Area
-              </div>
-              ${s.carries ? `<div class="small" style="color:#475569;margin-bottom:.6rem">Available: ${esc(s.carries.slice(0, 4).join(', '))}</div>` : ''}
-              <div class="row between" style="align-items:center;margin-top:.5rem">
-                ${s.phone ? `<a href="tel:${esc(s.phone)}" class="small" style="color:#16a34a;font-weight:700;text-decoration:none">📞 Call Store</a>` : '<span class="small muted">In-store visit</span>'}
-                <a href="${esc(s.directions_url)}" target="_blank" rel="noopener noreferrer" class="btn sm" style="background:#fff;border:1px solid #cbd5e1;font-weight:600;text-decoration:none">
-                  🧭 Directions ↗
-                </a>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      ` : `
-        <div class="banner info small">
-          No physical agro-input stores tagged on OpenStreetMap within 25 km of your GPS.
-          <a href="${esc(shopsData.google_maps_search_url)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;margin-left:.4rem">
-            Search live on Google Maps ↗
-          </a>
-        </div>
-      `}
-    </div>
-
-    <!-- Online Agricultural Product Recommendations -->
-    <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;background:#fff">
-      <div class="row between" style="align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
-        <div>
-          <h3 style="margin:0;font-size:1.2rem;color:#0f172a">🛒 Online Agricultural Stores &amp; Soil Equipment</h3>
-          <div class="small muted">Genuine soil testing meters, amendments, and verified fertilizers with active store links.</div>
-        </div>
-      </div>
-
-      <div class="grid g3" style="gap:1rem">
-        ${productsData.products.map((p) => `
-          <div class="card flat" style="margin:0;padding:1rem;border-radius:14px;border:1px solid #e2e8f0;display:flex;flex-direction:column;justify-content:space-between;background:#fff">
-            <div>
-              <div class="row between" style="margin-bottom:.4rem">
-                <span class="pill sm" style="font-size:.72rem;background:#f1f5f9;color:#475569">${esc(p.category)}</span>
-                <span style="font-weight:700;font-size:.75rem;color:#d97706">⭐ ${p.rating || 4.5}</span>
-              </div>
-              <div style="font-weight:700;font-size:.95rem;color:#0f172a;line-height:1.35;margin-bottom:.4rem">
-                ${esc(p.title)}
-              </div>
-              <p style="font-size:.82rem;color:#475569;margin-bottom:.7rem;line-height:1.4">
-                ${esc(p.description)}
-              </p>
-            </div>
-            <div style="border-top:1px solid #f1f5f9;padding-top:.7rem;margin-top:.4rem" class="row between">
-              <span style="font-size:1.15rem;font-weight:800;color:#16a34a">${esc(p.price)}</span>
-              <div style="display:flex;flex-direction:column;gap:.35rem;align-items:flex-end">
-                <a href="${esc(p.url)}" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer" class="btn sm primary" style="font-weight:700;text-decoration:none">
-                  Buy on ${esc(p.shop)} ↗
-                </a>
-                <a href="${esc(p.google_shopping_url || ('https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(p.title)))}" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer" class="btn sm ghost" style="font-size:.72rem;padding:2px 8px;text-decoration:none" title="Compare prices across Amazon, BigHaat & IndiaMART on Google Shopping">
-                  🔍 Compare Prices
-                </a>
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-
-      <div class="small muted" style="margin-top:1rem;text-align:center">
-        ℹ️ Note: Prices and stock are set directly by each online platform. Verify product suitability with an agronomist before application.
-      </div>
-    </div>
-
-    <!-- Real Hardware Sensor ESP32 / Arduino Integration Guide -->
-    <details class="card" open style="border-radius:14px;padding:1.1rem;background:#f8fafc;margin-bottom:1.4rem;border:1px solid #cbd5e1">
-      <summary style="font-weight:700;cursor:pointer;color:#0f172a;font-size:1rem">
-        📡 Connect Real ESP32 / Arduino Soil, Moisture &amp; Gas Sensor Hardware
-      </summary>
-      <div style="margin-top:.9rem;font-size:.86rem;color:#334155;line-height:1.55">
-        <div class="banner info small" style="margin-bottom:.8rem">
-          <b>Important for Wi-Fi ESP32:</b> Do <b>not</b> use <code>127.0.0.1</code> inside ESP32 code (on an ESP32, 127.0.0.1 points to itself). Connect both your PC and ESP32 to the same Wi-Fi/hotspot and use your PC's Wi-Fi IP URL below:
-        </div>
-        <p style="margin:.4rem 0"><b>1. Wi-Fi Ingest Endpoint (POST):</b> <code style="background:#e2e8f0;padding:2px 8px;border-radius:4px;font-weight:700;color:#0f172a">http://${esc(readingsData.lan_ip || location.hostname)}:${esc(String(readingsData.port || location.port || 5000))}/api/sensor/ingest</code></p>
-        <p style="margin:.4rem 0"><b>2. Header <code>X-Device-Key</code>:</b> <code id="espDevKey" style="background:#e2e8f0;padding:2px 8px;border-radius:4px;font-weight:700;color:#0f172a">${esc(readingsData.device_key || 'dev_sample_key')}</code></p>
-        <p style="margin:.4rem 0"><b>3. JSON Body Format (All 3 Sensors):</b></p>
-        <pre style="background:#0f172a;color:#e2e8f0;padding:.8rem;border-radius:8px;overflow-x:auto">{\n  "ph": 6.5,\n  "moisture": 54.0,\n  "gas_ppm": 120.0,\n  "temperature": 28.5,\n  "crop": "${esc(analysis.crop)}",\n  "soil_type": "${esc(analysis.soil_type)}"\n}</pre>
-
-        <div class="row" style="gap:.6rem;margin:.8rem 0;flex-wrap:wrap">
-          <button class="btn primary sm" data-act="test-esp32-ingest" data-key="${esc(readingsData.device_key || '')}">⚡ Test ESP32 Endpoint Now</button>
-        </div>
-
-        <details style="margin-top:.6rem">
-          <summary style="cursor:pointer;font-weight:700;color:#166534">📋 Copy Ready-to-Flash ESP32 Arduino Code (.ino)</summary>
-          <pre style="background:#0f172a;color:#a7f3d0;padding:.9rem;border-radius:8px;overflow-x:auto;font-size:.78rem;margin-top:.5rem">#include &lt;WiFi.h&gt;
+      <!-- Crop-Specific Fertilizers --> <div style="margin-bottom:1.2rem"> <h4 style="margin:0 0 .5rem;font-size:.95rem;color:#1e293b">3. Crop-Specific Fertilizer Schedule</h4> <div class="grid g3" style="gap:.8rem"> ${analysis.crop_fertilizers.map((f) => `
+            <div class="card flat" style="margin:0;padding:.85rem;background:#f6fbf8;border:1px solid #d1fae5;border-radius:10px"> <div style="font-weight:700;color:#166534;font-size:.92rem">${esc(f.name)}</div> <div class="small" style="color:#0f172a;margin:.2rem 0"><b>Nutrient:</b> ${esc(f.nutrient)}</div> <div class="small muted">${esc(f.role)}</div> <div class="small" style="color:#15803d;margin-top:.3rem;font-weight:600">⏱ ${esc(f.timing || 'Application schedule')}</div> </div> `).join('')}
+        </div> </div> <!-- Official Laboratory Disclaimer Warning --> <div class="banner warn small" style="margin-top:1rem;border-radius:10px;font-size:.82rem"> ${esc(analysis.disclaimer)}
+      </div> </div> <!-- Nearby Agricultural Stores --> <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;background:#fff"> <div class="row between" style="align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem"> <div> <h3 style="margin:0;font-size:1.2rem;color:#0f172a"> Nearby Agricultural Input &amp; Fertilizer Stores</h3> <div class="small muted">Sorted by distance from your detected location (${esc((S.loc && S.loc.city) || 'Moodbidri')})</div> </div> <a href="${esc(shopsData.google_maps_search_url)}" target="_blank" rel="noopener noreferrer" class="btn primary sm" style="text-decoration:none"> Find Stores on Google Maps ↗
+        </a> </div> ${shopsData.stores && shopsData.stores.length ? `
+        <div class="grid g2" style="gap:.9rem"> ${shopsData.stores.map((s) => `
+            <div class="card flat" style="margin:0;padding:1rem;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc"> <div class="row between" style="align-items:flex-start"> <b style="font-size:1rem;color:#0f172a">${esc(s.name)}</b> <span class="pill sm" style="font-size:.75rem">${s.km} km away</span> </div> <div class="small muted" style="margin:.3rem 0"> Nearby ${esc(shopsData.place || 'Moodbidri')} Area
+              </div> ${s.carries ? `<div class="small" style="color:#475569;margin-bottom:.6rem">Available: ${esc(s.carries.slice(0, 4).join(', '))}</div>` : ''}
+              <div class="row between" style="align-items:center;margin-top:.5rem"> ${s.phone ? `<a href="tel:${esc(s.phone)}" class="small" style="color:#16a34a;font-weight:700;text-decoration:none"> Call Store</a>` : '<span class="small muted">In-store visit</span>'}
+                <a href="${esc(s.directions_url)}" target="_blank" rel="noopener noreferrer" class="btn sm" style="background:#fff;border:1px solid #cbd5e1;font-weight:600;text-decoration:none"> Directions ↗
+                </a> </div> </div> `).join('')}
+        </div> ` : `
+        <div class="banner info small"> No physical agro-input stores tagged on OpenStreetMap within 25 km of your GPS.
+          <a href="${esc(shopsData.google_maps_search_url)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;margin-left:.4rem"> Search live on Google Maps ↗
+          </a> </div> `}
+    </div> <!-- Online Agricultural Product Recommendations --> <div class="card" style="border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;border:1px solid #e2e8f0;background:#fff"> <div class="row between" style="align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem"> <div> <h3 style="margin:0;font-size:1.2rem;color:#0f172a"> Online Agricultural Stores &amp; Soil Equipment</h3> <div class="small muted">Genuine soil testing meters, amendments, and verified fertilizers with active store links.</div> </div> </div> <div class="grid g3" style="gap:1rem"> ${productsData.products.map((p) => `
+          <div class="card flat" style="margin:0;padding:1rem;border-radius:14px;border:1px solid #e2e8f0;display:flex;flex-direction:column;justify-content:space-between;background:#fff"> <div> <div class="row between" style="margin-bottom:.4rem"> <span class="pill sm" style="font-size:.72rem;background:#f1f5f9;color:#475569">${esc(p.category)}</span> <span style="font-weight:700;font-size:.75rem;color:#d97706"> ${p.rating || 4.5}</span> </div> <div style="font-weight:700;font-size:.95rem;color:#0f172a;line-height:1.35;margin-bottom:.4rem"> ${esc(p.title)}
+              </div> <p style="font-size:.82rem;color:#475569;margin-bottom:.7rem;line-height:1.4"> ${esc(p.description)}
+              </p> </div> <div style="border-top:1px solid #f1f5f9;padding-top:.7rem;margin-top:.4rem" class="row between"> <span style="font-size:1.15rem;font-weight:800;color:#16a34a">${esc(p.price)}</span> <div style="display:flex;flex-direction:column;gap:.35rem;align-items:flex-end"> <a href="${esc(p.url)}" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer" class="btn sm primary" style="font-weight:700;text-decoration:none"> Buy on ${esc(p.shop)} ↗
+                </a> <a href="${esc(p.google_shopping_url || ('https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(p.title)))}" target="_blank" rel="noreferrer noopener" referrerpolicy="no-referrer" class="btn sm ghost" style="font-size:.72rem;padding:2px 8px;text-decoration:none" title="Compare prices across Amazon, BigHaat & IndiaMART on Google Shopping"> Compare Prices
+                </a> </div> </div> </div> `).join('')}
+      </div> <div class="small muted" style="margin-top:1rem;text-align:center"> Note: Prices and stock are set directly by each online platform. Verify product suitability with an agronomist before application.
+      </div> </div> <!-- Real Hardware Sensor ESP32 / Arduino Integration Guide --> <details class="card" open style="border-radius:14px;padding:1.1rem;background:#f8fafc;margin-bottom:1.4rem;border:1px solid #cbd5e1"> <summary style="font-weight:700;cursor:pointer;color:#0f172a;font-size:1rem"> Connect Real ESP32 / Arduino Soil, Moisture &amp; Gas Sensor Hardware
+      </summary> <div style="margin-top:.9rem;font-size:.86rem;color:#334155;line-height:1.55"> <div class="banner info small" style="margin-bottom:.8rem"> <b>Important for Wi-Fi ESP32:</b> Do <b>not</b> use <code>127.0.0.1</code> inside ESP32 code (on an ESP32, 127.0.0.1 points to itself). Connect both your PC and ESP32 to the same Wi-Fi/hotspot and use your PC's Wi-Fi IP URL below:
+        </div> <p style="margin:.4rem 0"><b>1. Wi-Fi Ingest Endpoint (POST):</b> <code style="background:#e2e8f0;padding:2px 8px;border-radius:4px;font-weight:700;color:#0f172a">http://${esc(readingsData.lan_ip || location.hostname)}:${esc(String(readingsData.port || location.port || 5000))}/api/sensor/ingest</code></p> <p style="margin:.4rem 0"><b>2. Header <code>X-Device-Key</code>:</b> <code id="espDevKey" style="background:#e2e8f0;padding:2px 8px;border-radius:4px;font-weight:700;color:#0f172a">${esc(readingsData.device_key || 'dev_sample_key')}</code></p> <p style="margin:.4rem 0"><b>3. JSON Body Format (All 3 Sensors):</b></p> <pre style="background:#0f172a;color:#e2e8f0;padding:.8rem;border-radius:8px;overflow-x:auto">{\n  "ph": 6.5,\n  "moisture": 54.0,\n  "gas_ppm": 120.0,\n  "temperature": 28.5,\n  "crop": "${esc(analysis.crop)}",\n  "soil_type": "${esc(analysis.soil_type)}"\n}</pre> <div class="row" style="gap:.6rem;margin:.8rem 0;flex-wrap:wrap"> <button class="btn primary sm" data-act="test-esp32-ingest" data-key="${esc(readingsData.device_key || '')}"> Test ESP32 Endpoint Now</button> </div> <details style="margin-top:.6rem"> <summary style="cursor:pointer;font-weight:700;color:#166534"> Copy Ready-to-Flash ESP32 Arduino Code (.ino)</summary> <pre style="background:#0f172a;color:#a7f3d0;padding:.9rem;border-radius:8px;overflow-x:auto;font-size:.78rem;margin-top:.5rem">#include &lt;WiFi.h&gt;
 #include &lt;HTTPClient.h&gt;
 
 const char* ssid = "YOUR_WIFI_NAME";
@@ -757,11 +431,7 @@ void loop() {
     http.end();
   }
   delay(10000); // Send every 10 seconds
-}</pre>
-        </details>
-      </div>
-    </details>
-  `;
+}</pre> </details> </div> </details> `;
 
   // Attach interactive change handlers
   $('#advCropSelect').onchange = (e) => {
@@ -866,7 +536,7 @@ async function paintAdvisor() {
   try {
     const readings = await api('/soil/readings').catch(() => ({ latest: null }));
     const latest = readings && readings.latest;
-    const currentPh = (latest && latest.ph != null) ? Number(latest.ph) : (S.adv && S.adv.ph != null ? Number(S.adv.ph) : 6.4);
+    const currentPh = (latest && latest.ph != null) ? Number(latest.ph) : (S.adv && S.adv.ph != null ? Number(S.adv.ph) : 7.1);
     const moisture = (latest && latest.moisture != null) ? Number(latest.moisture).toFixed(1) : '54.0';
     const gasPpm = (latest && latest.gas_ppm != null) ? Number(latest.gas_ppm).toFixed(1) : '122.0';
     const temp = (latest && latest.temperature != null) ? Number(latest.temperature).toFixed(1) : '28.5';
@@ -880,46 +550,9 @@ async function paintAdvisor() {
     });
 
     el.innerHTML = `
-      <div class="card" style="border-radius:16px;border:1px solid #e2e8f0;background:#fff;padding:1.2rem;box-shadow:0 4px 14px rgba(0,0,0,0.03)">
-        <div class="row between" style="align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <div style="display:flex;align-items:center;gap:.6rem">
-            <span style="font-size:1.8rem">📡</span>
-            <div>
-              <h3 style="margin:0;font-size:1.15rem;color:#0f172a">Live IoT Soil &amp; Field Sensor Telemetry</h3>
-              <div class="small muted">Real-time pH, moisture &amp; gas probe telemetry for <b>${esc(currentCrop)}</b> in <b>${esc(currentSoil)}</b></div>
-            </div>
-          </div>
-          <button class="btn primary sm" data-act="nav" data-v="advisor" style="font-weight:700">Open Soil Advisor →</button>
-        </div>
-
-        <div class="row between" style="align-items:baseline;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <div style="display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap">
-            <span style="font-size:2.2rem;font-weight:800;color:${phColor(currentPh)}">pH ${currentPh.toFixed(1)}</span>
-            <span class="pill sm" style="font-weight:700;background:${phColor(currentPh)}18;color:${phColor(currentPh)}">● ${esc(analysis.status_label)}</span>
-            <span class="small muted">(${analysis.fit_percentage}% Crop Fit)</span>
-          </div>
-          <div style="display:flex;gap:.4rem">
-            <button class="btn sm ghost" data-act="trigger-sensor-reading" style="font-weight:600">🔄 Read Sensor Probe</button>
-          </div>
-        </div>
-
-        <div class="row" style="gap:.5rem;margin-bottom:.8rem;flex-wrap:wrap">
-          <span class="pill sm blue">💧 Moisture: ${moisture}%</span>
-          <span class="pill sm amber">🖲️ Gas (MQ-135): ${gasPpm} PPM</span>
-          <span class="pill sm gray">🌡️ Temp: ${temp}°C</span>
-          ${latest && latest.crop_proof_image ? '<span class="pill sm ok">📸 Field Proof Verified</span>' : ''}
-        </div>
-
-        <!-- Mini pH Scale -->
-        <div style="position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg, #ef4444 0%, #f97316 25%, #eab308 40%, #22c55e 50%, #06b6d4 65%, #3b82f6 80%, #8b5cf6 100%);margin:.5rem 0 .7rem">
-          <div style="position:absolute;top:-4px;left:${Math.min(100, Math.max(0, (currentPh / 14) * 100))}%;width:4px;height:20px;background:#0f172a;border-radius:2px" title="Current pH ${currentPh.toFixed(1)}"></div>
-        </div>
-
-        <p class="small" style="color:#475569;margin:0 0 .6rem;line-height:1.4">
-          ${esc(analysis.interpretation)}
-        </p>
-      </div>
-    `;
+      <div class="card" style="border-radius:16px;border:1px solid #e2e8f0;background:#fff;padding:1.2rem;box-shadow:0 4px 14px rgba(0,0,0,0.03)"> <div class="row between" style="align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem"> <div style="display:flex;align-items:center;gap:.6rem"> <span style="font-size:1.8rem"></span> <div> <h3 style="margin:0;font-size:1.15rem;color:#0f172a">Live IoT Soil &amp; Field Sensor Telemetry</h3> <div class="small muted">Real-time pH, moisture &amp; gas probe telemetry for <b>${esc(currentCrop)}</b> in <b>${esc(currentSoil)}</b></div> </div> </div> <button class="btn primary sm" data-act="nav" data-v="advisor" style="font-weight:700">Open Soil Advisor →</button> </div> <div class="row between" style="align-items:baseline;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem"> <div style="display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap"> <span style="font-size:2.2rem;font-weight:800;color:${phColor(currentPh)}">pH ${currentPh.toFixed(1)}</span> <span class="pill sm" style="font-weight:700;background:${phColor(currentPh)}18;color:${phColor(currentPh)}">● ${esc(analysis.status_label)}</span> <span class="small muted">(${analysis.fit_percentage}% Crop Fit)</span> </div> <div style="display:flex;gap:.4rem"> <button class="btn sm ghost" data-act="trigger-sensor-reading" style="font-weight:600"> Read Sensor Probe</button> </div> </div> <div class="row" style="gap:.5rem;margin-bottom:.8rem;flex-wrap:wrap"> <span class="pill sm blue"> Moisture: ${moisture}%</span> <span class="pill sm amber"> Gas (MQ-135): ${gasPpm} PPM</span> <span class="pill sm gray"> Temp: ${temp}°C</span> ${latest && latest.crop_proof_image ? '<span class="pill sm ok"> Field Proof Verified</span>' : ''}
+        </div> <!-- Mini pH Scale --> <div style="position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg, #ef4444 0%, #f97316 25%, #eab308 40%, #22c55e 50%, #06b6d4 65%, #3b82f6 80%, #8b5cf6 100%);margin:.5rem 0 .7rem"> <div style="position:absolute;top:-4px;left:${Math.min(100, Math.max(0, (currentPh / 14) * 100))}%;width:4px;height:20px;background:#0f172a;border-radius:2px" title="Current pH ${currentPh.toFixed(1)}"></div> </div> <p class="small" style="color:#475569;margin:0 0 .6rem;line-height:1.4"> ${esc(analysis.interpretation)}
+        </p> </div> `;
   } catch (_) {}
 }
 

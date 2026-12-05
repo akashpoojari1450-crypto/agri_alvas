@@ -21,8 +21,8 @@ async function renderWeatherCard(targetId = 'weatherCard') {
     const days = w.days || [];
     const locLabel = [loc.city, loc.district].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'Your Location';
     const gpsPill = loc.status === 'live'
-      ? '<span class="pill" style="background:#dcfce7;color:#166534">📍 Live GPS</span>'
-      : `<button class="btn sm ghost" data-act="open-loc-modal" style="padding:2px 8px;font-size:.75rem">📍 ${loc.status === 'detecting' ? 'Detecting…' : 'Enable / Set Location'}</button>`;
+      ? '<span class="pill" style="background:#dcfce7;color:#166534">Live GPS</span>'
+      : `<button class="btn sm ghost" data-act="open-loc-modal" style="padding:2px 8px;font-size:.75rem">${loc.status === 'detecting' ? 'Detecting…' : 'Enable / Set Location'}</button>`;
 
     const dayCards = days.map((d, idx) => {
       const dt = new Date(d.date + 'T00:00:00');
@@ -32,7 +32,7 @@ async function renderWeatherCard(targetId = 'weatherCard') {
           <div class="wd-name">${esc(dayName)}</div>
           <div class="wd-ic" title="${esc(d.label)}">${d.icon || '🌤️'}</div>
           <div class="wd-temp"><b>${d.temp_max != null ? Math.round(d.temp_max) : '—'}°</b> <span class="muted">${d.temp_min != null ? Math.round(d.temp_min) : '—'}°</span></div>
-          <div class="wd-rain">💧 ${d.rain_prob ?? 0}%</div>
+          <div class="wd-rain">${d.rain_prob ?? 0}%</div>
         </div>`;
     }).join('');
 
@@ -49,7 +49,7 @@ async function renderWeatherCard(targetId = 'weatherCard') {
           <div class="row" style="gap:.4rem;align-items:center">${gpsPill}</div>
         </div>
         <div class="weather-strip">${dayCards}</div>
-        <div class="banner info small" style="margin-top:.65rem;margin-bottom:0">🚜 <b>Agri-Bot Advisory:</b> ${esc(w.advice || '')}</div>
+        <div class="banner info small" style="margin-top:.65rem;margin-bottom:0"><b>Agri-Bot Advisory:</b> ${esc(w.advice || '')}</div>
       </div>`;
   } catch (e) {
     box.innerHTML = `<div class="card small muted">Weather unavailable right now (${esc(e.message)}).</div>`;
@@ -90,8 +90,8 @@ function updateBotMapUI(m) {
   }
   if (distEl) distEl.textContent = m.distance_m != null ? `${Number(m.distance_m).toFixed(1)} m` : '—';
   if (obsEl) obsEl.textContent = (m.obstacle_cm != null && m.obstacle_cm < 400) ? `${Math.round(m.obstacle_cm)} cm` : 'Clear';
-  if (pumpEl) pumpEl.textContent = m.pump_on ? '💧 ON (Relay)' : 'OFF';
-  if (sprayEl) sprayEl.textContent = m.spray_on ? '🧴 SPRAYING (L298N)' : 'OFF';
+  if (pumpEl) pumpEl.textContent = m.pump_on ? 'ON (Relay)' : 'OFF';
+  if (sprayEl) sprayEl.textContent = m.spray_on ? 'SPRAYING (L298N)' : 'OFF';
   if (disEl) disEl.textContent = m.disease_detected || 'Healthy / None';
   if (coordEl && m.bot_lat != null && m.bot_lon != null) {
     coordEl.textContent = `${Number(m.bot_lat).toFixed(5)}, ${Number(m.bot_lon).toFixed(5)}`;
@@ -104,7 +104,7 @@ function updateBotMapUI(m) {
       _botMarker.setLatLng([bLat, bLon]);
     } else {
       _botMarker = L.marker([bLat, bLon], {
-        icon: L.divIcon({ className: 'bot-pin', html: '<div style="font-size:24px;line-height:1">🚜</div>', iconSize: [28, 28], iconAnchor: [14, 14] })
+        icon: L.divIcon({ className: 'bot-pin', html: '<div style="font-size:24px;line-height:1"></div>', iconSize: [28, 28], iconAnchor: [14, 14] })
       }).addTo(_botMap).bindPopup('Agri-Bot Live GPS');
     }
 
@@ -136,7 +136,7 @@ V.agribot = async () => {
   $('#main').innerHTML = `
     <div class="row between" style="align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem">
       <div>
-        <h2 style="margin:0">🚜 Autonomous Agri-Bot Map Control</h2>
+        <h2 style="margin:0">Autonomous Agri-Bot Map Control</h2>
         <div class="small muted">Tap anywhere on the OpenStreetMap field below to deploy the bot to that GPS waypoint.</div>
       </div>
       <span id="botStateBadge" class="pill gray">${esc(m.state || 'IDLE')}</span>
@@ -145,8 +145,8 @@ V.agribot = async () => {
     <div class="grid g4" style="margin-bottom:.9rem">
       <div class="stat"><div class="l">Distance to Pin</div><div class="v" id="botDistVal" style="font-size:1.3rem">${m.distance_m ? Number(m.distance_m).toFixed(1) + ' m' : '—'}</div></div>
       <div class="stat"><div class="l">Ultrasonic (HC-SR04)</div><div class="v" id="botObsVal" style="font-size:1.3rem">${m.obstacle_cm < 400 ? Math.round(m.obstacle_cm) + ' cm' : 'Clear'}</div></div>
-      <div class="stat"><div class="l">Water Pump (Relay)</div><div class="v" id="botPumpVal" style="font-size:1.15rem">${m.pump_on ? '💧 ON (Relay)' : 'OFF'}</div></div>
-      <div class="stat"><div class="l">Pesticide (L298N)</div><div class="v" id="botSprayVal" style="font-size:1.15rem">${m.spray_on ? '🧴 SPRAYING' : 'OFF'}</div></div>
+      <div class="stat"><div class="l">Water Pump (Relay)</div><div class="v" id="botPumpVal" style="font-size:1.15rem">${m.pump_on ? 'ON (Relay)' : 'OFF'}</div></div>
+      <div class="stat"><div class="l">Pesticide (L298N)</div><div class="v" id="botSprayVal" style="font-size:1.15rem">${m.spray_on ? 'SPRAYING' : 'OFF'}</div></div>
     </div>
 
     <div class="card" style="padding:.8rem;margin-bottom:1rem">
@@ -160,11 +160,11 @@ V.agribot = async () => {
     <div class="card">
       <h3 style="margin-top:0">Bot Commands &amp; Indoor Demo</h3>
       <div class="row" style="gap:.5rem;flex-wrap:wrap">
-        <button class="btn err sm" data-act="bot-cmd" data-cmd="STOP">🛑 Emergency Stop</button>
-        <button class="btn sm" data-act="bot-cmd" data-cmd="WATER_ON">💧 Water Pump ON</button>
-        <button class="btn sm" data-act="bot-cmd" data-cmd="WATER_OFF">💧 Water Pump OFF</button>
-        <button class="btn sm" data-act="bot-cmd" data-cmd="SPRAY">🧴 Spray Pesticide</button>
-        <button class="btn sm" data-act="bot-cmd" data-cmd="PROBE">🧪 Soil Probe</button>
+        <button class="btn err sm" data-act="bot-cmd" data-cmd="STOP">Emergency Stop</button>
+        <button class="btn sm" data-act="bot-cmd" data-cmd="WATER_ON">Water Pump ON</button>
+        <button class="btn sm" data-act="bot-cmd" data-cmd="WATER_OFF">Water Pump OFF</button>
+        <button class="btn sm" data-act="bot-cmd" data-cmd="SPRAY">Spray Pesticide</button>
+        <button class="btn sm" data-act="bot-cmd" data-cmd="PROBE">Soil Probe</button>
         <button class="btn primary sm" data-act="bot-sim">▶ Simulate Autonomous Run (Indoor Demo)</button>
       </div>
       <p class="small muted" style="margin:.6rem 0 0">Tip: On real hardware, the ESP32 polls <code>/api/bot/command</code> and posts live NEO-6M + MPU6050 + HC-SR04 telemetry to <code>/api/bot/telemetry</code> using your <code>X-Device-Key</code>.</p>
@@ -189,7 +189,7 @@ V.agribot = async () => {
     try {
       const r = await api('/bot/target', { method: 'POST', body: { target_lat: lat, target_lon: lng } });
       updateBotMapUI(r.mission);
-      toast(`📍 Waypoint set (${lat.toFixed(5)}, ${lng.toFixed(5)}) — Bot deploying!`, 'ok');
+      toast(`Waypoint set (${lat.toFixed(5)}, ${lng.toFixed(5)}) — Bot deploying!`, 'ok');
     } catch (e) {
       toast(e.message, 'err');
     }
@@ -254,7 +254,7 @@ ACT['bot-sim'] = async () => {
     } catch (_) {}
     if (arrived) {
       _stopSim();
-      toast('✅ Bot arrived (<2.0 m): Soil watered (Relay) & disease auto-sprayed (L298N)!', 'ok');
+      toast('Bot arrived (<2.0 m): Soil watered (Relay) & disease auto-sprayed (L298N)!', 'ok');
     }
   }, 900);
 };
@@ -274,10 +274,10 @@ V.logbook = async () => {
   $('#main').innerHTML = `
     <div class="row between" style="align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem">
       <div>
-        <h2 style="margin:0">📓 Farm Logbook &amp; Crop Tasks</h2>
+        <h2 style="margin:0">Farm Logbook &amp; Crop Tasks</h2>
         <div class="small muted">Track input costs, harvest yield, net profit, and weekly crop tasks for your ${s.farm_size_acres || 0} acre farm.</div>
       </div>
-      <button class="btn primary sm" data-act="task-auto" data-crop="${esc(defaultCrop)}">✨ Auto-Generate Weekly Plan (${esc(defaultCrop)})</button>
+      <button class="btn primary sm" data-act="task-auto" data-crop="${esc(defaultCrop)}">Auto-Generate Weekly Plan (${esc(defaultCrop)})</button>
     </div>
 
     <div class="grid g4" style="margin-bottom:1rem">
@@ -289,7 +289,7 @@ V.logbook = async () => {
 
     <div class="grid g2" style="gap:1rem;margin-bottom:1rem">
       <div class="card">
-        <h3 style="margin-top:0">✅ Weekly Crop Tasks</h3>
+        <h3 style="margin-top:0">Weekly Crop Tasks</h3>
         <form data-submit="task-add" class="row" style="gap:.45rem;margin-bottom:.8rem;flex-wrap:wrap">
           <select name="crop" style="max-width:130px">${crops.map((c) => `<option value="${c}" ${c === defaultCrop ? 'selected' : ''}>${esc(cropName(c))}</option>`).join('')}</select>
           <input name="title" placeholder="e.g. Apply Urea / Check leaf spot" required maxlength="140" style="flex:1;min-width:160px">
@@ -298,9 +298,9 @@ V.logbook = async () => {
         </form>
         <div class="stack" style="gap:.4rem">
           ${tasks.length ? tasks.map((tk) => `
-            <div class="row between" style="padding:.45rem .6rem;border:1px solid #e2e8f0;border-radius:10px;background:${tk.done ? '#f8fafc' : '#fff'}">
-              <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;flex:1;margin:0;text-decoration:${tk.done ? 'line-through' : 'none'};opacity:${tk.done ? .6 : 1}">
-                <input type="checkbox" ${tk.done ? 'checked' : ''} data-act="task-toggle" data-id="${tk.id}">
+            <div class="row between" style="padding:.55rem .75rem;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:${tk.done ? 'rgba(155,216,91,.08)' : 'rgba(255,255,255,.06)'};color:#e8f1e9">
+              <label style="display:flex;align-items:center;gap:.65rem;cursor:pointer;flex:1;margin:0;color:#e8f1e9;text-decoration:${tk.done ? 'line-through' : 'none'};opacity:${tk.done ? .65 : 1}">
+                <input type="checkbox" ${tk.done ? 'checked' : ''} data-act="task-toggle" data-id="${tk.id}" style="width:18px;height:18px;min-height:0;flex:none;accent-color:#9bd85b">
                 <span><b>[${esc(tk.crop)}]</b> ${esc(tk.title)} <span class="small muted">· ${esc(tk.due_date)}</span></span>
               </label>
               <button class="btn sm ghost" data-act="task-del" data-id="${tk.id}" title="Delete">✕</button>
@@ -309,7 +309,7 @@ V.logbook = async () => {
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">💰 Log Input Expense or Harvest</h3>
+        <h3 style="margin-top:0">Log Input Expense or Harvest</h3>
         <form data-submit="record-add" class="form2">
           <div class="field"><label>Type</label><select name="category"><option value="expense">Input Expense (Seeds/Fertilizer/Labor)</option><option value="harvest">Harvest / Sale Record</option></select></div>
           <div class="field"><label>Crop</label><select name="crop">${crops.map((c) => `<option value="${c}" ${c === defaultCrop ? 'selected' : ''}>${esc(cropName(c))}</option>`).join('')}</select></div>
@@ -323,7 +323,7 @@ V.logbook = async () => {
     </div>
 
     <div class="card" style="margin-bottom:1rem">
-      <h3 style="margin-top:0">📒 Farm Expense &amp; Harvest History</h3>
+      <h3 style="margin-top:0">Farm Expense &amp; Harvest History</h3>
       ${recs.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>Crop</th><th>Type</th><th>Item</th><th>Yield</th><th>Amount</th><th></th></tr></thead><tbody>
         ${recs.map((r) => `<tr>
           <td>${esc(r.record_date)}</td>
@@ -338,7 +338,7 @@ V.logbook = async () => {
     </div>
 
     <div class="banner warn small">
-      🩺 <b>Expert Guidance Notice:</b> AgriConnect AI combines your soil sensor readings, 7-day weather forecast, and mandi price trends to support decisions—it <b>does not replace certified agricultural experts</b>. For severe crop disease or soil anomalies, consult your local <b>Krishi Vigyan Kendra (KVK)</b> or call the Toll-Free <b>Kisan Call Centre (1800-180-1551)</b>.
+      <b>Expert Guidance Notice:</b> AgriConnect AI combines your soil sensor readings, 7-day weather forecast, and mandi price trends to support decisions—it <b>does not replace certified agricultural experts</b>. For severe crop disease or soil anomalies, consult your local <b>Krishi Vigyan Kendra (KVK)</b> or call the Toll-Free <b>Kisan Call Centre (1800-180-1551)</b>.
     </div>`;
 };
 
